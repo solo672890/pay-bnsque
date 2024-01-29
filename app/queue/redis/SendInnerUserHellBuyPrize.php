@@ -50,6 +50,7 @@ class SendInnerUserHellBuyPrize implements Consumer
 //        DB::beginTransaction();
 //        try {
             $order_no = makeOrderNo();
+            self::$log->debug('--I am here--1---',$order_no);
             //1.写入订单记录，财务向用户转账
             $order = new OrderAdminUser();
             $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
@@ -60,6 +61,7 @@ class SendInnerUserHellBuyPrize implements Consumer
             $order->pay_res = 2;
             $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
             $res_1 = $order->save();
+            self::$log->debug('--I am here--2---',$order_no);
 
             //2.记录财务流水
             $admin_log = new CoinLogAdmin();
@@ -73,6 +75,7 @@ class SendInnerUserHellBuyPrize implements Consumer
             $admin_log->change_num = $prize_amount;
             $admin_log->after_change = $admin_coin - $prize_amount;//$admin->coin - $prize_amount;
             $res_2 = $admin_log->save();
+            self::$log->debug('--I am here--3---',$order_no);
 
             //3.减少财务的币
             //$res_3 = Admin::where('id', '=', $admin->id)->decrement('coin', $prize_amount);
@@ -92,15 +95,18 @@ class SendInnerUserHellBuyPrize implements Consumer
             $user_log->after_untradable = $untradable + $prize_amount;//$buyer->untradable + $prize_amount;
             $user_log->after_tradable = $tradable;//$buyer->tradable;
             $res_4 = $user_log->save();
+            self::$log->debug('--I am here--4---',$order_no);
 
             //5.增加用户的币
             //$res_5 = User::where('user_no', '=', $order_buy->user_no)->increment('untradable', $prize_amount);
             $res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
+            self::$log->debug('--I am here--5---',$order_no);
 
             //6.修改原来订单的奖励发放状态和时间
             $res_6 = DB::table('order_buy_' . $ym)//$this->order_no
                 ->where('order_no', '=', $_order_no)//$this->order_no
                 ->update(['prize_res' => 3, 'prize_tm' => date('Y-m-d H:i:s')]);
+            self::$log->debug('--I am here--6---',$order_no);
 
             if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
                 //DB::rollBack();
