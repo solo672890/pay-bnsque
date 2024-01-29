@@ -20,13 +20,13 @@ return [
     'connections' => [
         'mysql' => [
             'driver'      => 'mysql',
-            //'host'        => '172.31.46.250',
-            'host'        => '127.0.0.1',
+            'host'        => '172.31.46.250',
+            //'host'        => '127.0.0.1',
             'port'        => 3306,
             'database'    => 'yxpay',
             'username'    => 'root',
-            //'password'    => '52mysql',//
-            'password'    => 'zeo57BK2xluuhBSB',//
+            'password'    => '52mysql',//
+            //'password'    => 'zeo57BK2xluuhBSB',//
             'unix_socket' => '',
             'charset'     => 'utf8',
             'collation'   => 'utf8_unicode_ci',
