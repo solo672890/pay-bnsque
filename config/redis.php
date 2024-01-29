@@ -14,9 +14,10 @@
 
 return [
     'default' => [
-        'host' => '172.31.46.250',
-        //'password' => null,
-        'password' => '52redis',
+        //'host' => '172.31.46.250',
+        'host' => '127.0.0.1',
+        'password' => null,
+        //'password' => '52redis',
         'port' => 6379,
         'database' => 8,
     ],

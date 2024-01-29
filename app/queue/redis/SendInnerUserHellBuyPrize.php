@@ -9,7 +9,7 @@ use app\model\User;
 use app\Model\OrderAdminUser;
 use app\Model\CoinLogUser;
 use app\Model\CoinLogAdmin;
-use app\model\Admin;
+use app\model\Admin;7
 
 class SendInnerUserHellBuyPrize implements Consumer
 {
@@ -20,20 +20,12 @@ class SendInnerUserHellBuyPrize implements Consumer
     // 连接名，对应 plugin/webman/redis-queue/redis.php 里的连接`
     public $connection = 'default';
 
-    public $order;
-    public $admin_log;
-    public $coinLogAdmin;
-    public $admin;
     public $orderType;
 
     public function __construct()
     {
         self::$log = Log::channel('buy_prize');
         $this->orderType = Statics::orderType();
-        $this->order = new OrderAdminUser();
-        //$this->coinLogUser = new CoinLogUser();
-        $this->admin_log = new CoinLogAdmin();
-        $this->admin = new Admin();
     }
 
     // 消费
@@ -56,20 +48,20 @@ class SendInnerUserHellBuyPrize implements Consumer
 
         $ym = $data['ym'];
 
-//        DB::beginTransaction();
-//        try {
+        DB::beginTransaction();
+        try {
             $order_no = makeOrderNo();
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
-            //$order = new OrderAdminUser();
-            $this->order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $this->order->order_no = $order_no;
-            $this->order->amount = $prize_amount;
-            $this->order->from_id = $admin_id;//$admin->id;
-            $this->order->to_id = $user_no;//$this->order_buy->user_no;
-            $this->order->pay_res = 2;
-            $this->order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
-            $res_1 = $this->order->save();
+            $order = new OrderAdminUser();
+            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
+            $order->order_no = $order_no;
+            $order->amount = $prize_amount;
+            $order->from_id = $admin_id;//$admin->id;
+            $order->to_id = $user_no;//$order_buy->user_no;
+            $order->pay_res = 2;
+            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
+            $res_1 = $order->save();
             self::$log->debug('--I am here--2---',$data);
 
             //2.记录财务流水
@@ -84,7 +76,7 @@ class SendInnerUserHellBuyPrize implements Consumer
             $admin_log->change_num = $prize_amount;
             $admin_log->after_change = $admin_coin - $prize_amount;//$admin->coin - $prize_amount;
             $res_2 = $admin_log->save();
-            self::$log->debug('--I am here--3---',$order_no);
+            self::$log->debug('--I am here--3---',$data);
 
             //3.减少财务的币
             //$res_3 = Admin::where('id', '=', $admin->id)->decrement('coin', $prize_amount);
@@ -104,18 +96,18 @@ class SendInnerUserHellBuyPrize implements Consumer
             $user_log->after_untradable = $untradable + $prize_amount;//$buyer->untradable + $prize_amount;
             $user_log->after_tradable = $tradable;//$buyer->tradable;
             $res_4 = $user_log->save();
-            self::$log->debug('--I am here--4---',$order_no);
+            self::$log->debug('--I am here--4---',$data);
 
             //5.增加用户的币
             //$res_5 = User::where('user_no', '=', $order_buy->user_no)->increment('untradable', $prize_amount);
             $res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
-            self::$log->debug('--I am here--5---',$order_no);
+            self::$log->debug('--I am here--5---',$data);
 
             //6.修改原来订单的奖励发放状态和时间
             $res_6 = DB::table('order_buy_' . $ym)//$this->order_no
                 ->where('order_no', '=', $_order_no)//$this->order_no
                 ->update(['prize_res' => 3, 'prize_tm' => date('Y-m-d H:i:s')]);
-            self::$log->debug('--I am here--6---',$order_no);
+            self::$log->debug('--I am here--6---',$data);
 
             if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
                 //DB::rollBack();
@@ -126,10 +118,10 @@ class SendInnerUserHellBuyPrize implements Consumer
             self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
 
             //return [1,'回款成功',['order_no'=>$order_no]];
-//        } catch (\Throwable $e) {
-//            DB::rollBack();
-//            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
-//            //return [-1,'回款失败'];
-//        }
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+            //return [-1,'回款失败'];
+        }
     }
 }
