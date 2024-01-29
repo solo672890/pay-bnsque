@@ -83,6 +83,23 @@ class SendInnerUserHellBuyPrizeController
         return json(['code' => 0, 'msg' => $return]);
     }
 
+
+    public function test(){
+        $data = [
+            'prize_amount' => 2.10,
+            'admin_id' => 3,
+            'admin_coin' => 480258.12,
+            'user_no' => '1000002',
+            'order_no' => '20240130034004975592',
+            'amount' => 210,
+            'untradable' => 3756,
+            'tradable' => 98500,
+        ];
+        $data['ym'] = "202401";
+        Redis::send($this->queue, $data);
+    }
+
+
     //异步处理
     public function asynQueue(Request $request)
     {
