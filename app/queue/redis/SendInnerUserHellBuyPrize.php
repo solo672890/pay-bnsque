@@ -10,7 +10,6 @@ use app\Model\OrderAdminUser;
 use app\Model\CoinLogUser;
 use app\Model\CoinLogAdmin;
 use app\model\Admin;
-use app\model\Merchant;
 
 class SendInnerUserHellBuyPrize implements Consumer
 {
@@ -21,10 +20,20 @@ class SendInnerUserHellBuyPrize implements Consumer
     // 连接名，对应 plugin/webman/redis-queue/redis.php 里的连接`
     public $connection = 'default';
 
+    public $order;
+    public $admin_log;
+    public $coinLogAdmin;
+    public $admin;
+    public $orderType;
+
     public function __construct()
     {
         self::$log = Log::channel('buy_prize');
         $this->orderType = Statics::orderType();
+        $this->order = new OrderAdminUser();
+        //$this->coinLogUser = new CoinLogUser();
+        $this->admin_log = new CoinLogAdmin();
+        $this->admin = new Admin();
     }
 
     // 消费
@@ -53,25 +62,14 @@ class SendInnerUserHellBuyPrize implements Consumer
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
             //$order = new OrderAdminUser();
-            $insert = [
-                'type' => $this->orderType['RATE_INNER_USER_PRIZE'],
-                'order_no' => $order_no,
-                'amount' => $prize_amount,
-                'from_id' => $admin_id,
-                'to_id' => $order_no,
-                'pay_res' => 2,
-                'remark' => $_order_no,
-            ];
-            $res_1 = OrderAdminUser::insert($insert);
-
-//            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
-//            $order->order_no = $order_no;
-//            $order->amount = $prize_amount;
-//            $order->from_id = $admin_id;//$admin->id;
-//            $order->to_id = $user_no;//$order_buy->user_no;
-//            $order->pay_res = 2;
-//            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
-            //$res_1 = $order->save();
+            $this->order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
+            $this->order->order_no = $order_no;
+            $this->order->amount = $prize_amount;
+            $this->order->from_id = $admin_id;//$admin->id;
+            $this->order->to_id = $user_no;//$this->order_buy->user_no;
+            $this->order->pay_res = 2;
+            $this->order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
+            $res_1 = $this->order->save();
             self::$log->debug('--I am here--2---',$data);
 
             //2.记录财务流水
