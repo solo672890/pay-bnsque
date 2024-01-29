@@ -68,7 +68,7 @@ class SendInnerUserHellBuyPrizeController
                 'admin_coin' => $admin->coin,
                 'user_no' => $order_info->user_no,
                 'order_no' => $order_no,
-                'amount' => $order_info->amount,
+                'amount' => $order_sale->amount,
                 'untradable' => $buyer->untradable,
                 'tradable' => $buyer->tradable,
             ];
