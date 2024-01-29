@@ -14,7 +14,7 @@
 
 return [
     'default' => [
-        'host' => '52.77.218.163',
+        'host' => '172.31.46.250',
         //'password' => null,
         'password' => '52redis',
         'port' => 6379,

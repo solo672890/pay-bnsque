@@ -20,7 +20,7 @@ return [
     'connections' => [
         'mysql' => [
             'driver'      => 'mysql',
-            'host'        => '47.128.15.179',
+            'host'        => '172.31.46.250',
             'port'        => 3306,
             'database'    => 'yxpay',
             'username'    => 'root',
