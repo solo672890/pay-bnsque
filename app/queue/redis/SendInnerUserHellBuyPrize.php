@@ -50,10 +50,10 @@ class SendInnerUserHellBuyPrize implements Consumer
 //        DB::beginTransaction();
 //        try {
             $order_no = makeOrderNo();
-            self::$log->debug('--I am here--1---',$order_no);
+            self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
             //$order = new OrderAdminUser();
-            $data = [
+            $insert = [
                 'type' => $this->orderType['RATE_INNER_USER_PRIZE'],
                 'order_no' => $order_no,
                 'amount' => $prize_amount,
@@ -62,7 +62,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 'pay_res' => 2,
                 'remark' => $_order_no,
             ];
-            $res_1 = OrderAdminUser::insert($data);
+            $res_1 = OrderAdminUser::insert($insert);
 
 //            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
 //            $order->order_no = $order_no;
@@ -72,7 +72,7 @@ class SendInnerUserHellBuyPrize implements Consumer
 //            $order->pay_res = 2;
 //            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
             //$res_1 = $order->save();
-            self::$log->debug('--I am here--2---',$order_no);
+            self::$log->debug('--I am here--2---',$data);
 
             //2.记录财务流水
             $admin_log = new CoinLogAdmin();
