@@ -9,7 +9,7 @@ use app\model\User;
 use app\Model\OrderAdminUser;
 use app\Model\CoinLogUser;
 use app\Model\CoinLogAdmin;
-use app\model\Admin;7
+use app\model\Admin;
 
 class SendInnerUserHellBuyPrize implements Consumer
 {
