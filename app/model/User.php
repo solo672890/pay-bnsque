@@ -11,7 +11,7 @@ class User extends Model
      *
      * @var string
      */
-    protected $table = 'User';
+    protected $table = 'user';
 
     /**
      * The primary key associated with the table.

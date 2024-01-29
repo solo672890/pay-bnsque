@@ -26,7 +26,7 @@ return [
             'username'    => 'root',
             'password'    => '52mysql',
             'unix_socket' => '',
-            'charset'     => 'utf8',
+            'charset'     => 'uLtf8',
             'collation'   => 'utf8_unicode_ci',
             'prefix'      => '',
             'strict'      => true,
