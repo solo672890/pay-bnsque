@@ -58,7 +58,7 @@ class SendInnerUserHellBuyPrize implements Consumer
             $order_no = makeOrderNo();
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
-            $order = new OrderAdminUser();
+//            $order = new OrderAdminUser();
 //            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
 //            $order->order_no = $order_no;
 //            $order->amount = $prize_amount;
