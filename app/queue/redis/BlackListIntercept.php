@@ -59,7 +59,7 @@ class SuccessOne implements Consumer
 
             //第二次被封禁后，解锁封禁了再进来
             if(Redis::get($key_unpay_times) == 5) {
-                UserBlack::insert([
+                Db::table("user_black_list")->insert([
                     'user_no' => $user_no,
                     'reason_type' => 1,
                 ]);

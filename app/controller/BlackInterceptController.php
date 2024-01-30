@@ -54,6 +54,17 @@ class BlackInterceptController
         return json(['code' => 0, 'msg' => '数据投递成功']);
     }
 
+    public function test(){
+        $data = [
+            'user_no' => 2.10,
+            'rule_times_1' => 3,
+            'ban_time_1' => 480258.12,
+            'ban_time_2' => '20240130034004975592',
+        ];
+        $data['ym'] = "202401";
+        Redis::send($this->queue, $data);
+    }
+
     //异步处理
     public function asynQueue(Request $request)
     {
