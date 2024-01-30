@@ -53,15 +53,19 @@ class SendInnerUserHellBuyPrize implements Consumer
             $order_no = makeOrderNo();
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
-            $order = new OrderAdminUser();
-            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $order->order_no = $order_no;
-            $order->amount = $prize_amount;
-            $order->from_id = $admin_id;//$admin->id;
-            $order->to_id = $user_no;//$order_buy->user_no;
-            $order->pay_res = 2;
-            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
-            $res_1 = $order->save();
+//            $order = new OrderAdminUser();
+//            $order->type = $this->orderType['RATE_INNER_USER_PRIZE'];
+//            $order->order_no = $order_no;
+//            $order->amount = $prize_amount;
+//            $order->from_id = $admin_id;//$admin->id;
+//            $order->to_id = $user_no;//$order_buy->user_no;
+//            $order->pay_res = 2;
+//            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
+//            $res_1 = $order->save();
+
+            $type = $this->orderType['RATE_INNER_USER_PRIZE'];
+            $sql = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,to_id=$user_no,pay_res=2,remark='$_order_no'";
+            $res_1 = Db::insert($sql);
             self::$log->debug('--I am here--2---',$data);
 
             //2.记录财务流水
