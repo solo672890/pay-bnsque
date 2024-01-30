@@ -53,8 +53,8 @@ class SendInnerUserHellBuyPrize implements Consumer
 
         }
 
-//        DB::beginTransaction();
-//        try {
+        DB::beginTransaction();
+        try {
             $order_no = makeOrderNo();
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
@@ -136,18 +136,21 @@ class SendInnerUserHellBuyPrize implements Consumer
             self::$log->debug('--I am here--6---',$data);
 
             if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
-                //DB::rollBack();
+                DB::rollBack();
+                Redis::hSet($this->consume_order,$_order_no,0);
                 self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
                 //return [-1,'回款失败'];
             }
             //DB::commit();
             self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
+            Redis::hSet($this->consume_order,$_order_no,1);
 
             //return [1,'回款成功',['order_no'=>$order_no]];
-//        } catch (\Throwable $e) {
-//            DB::rollBack();
-//            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
-//            //return [-1,'回款失败'];
-//        }
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Redis::hSet($this->consume_order,$_order_no,0);
+            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+            //return [-1,'回款失败'];
+        }
     }
 }
