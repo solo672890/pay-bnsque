@@ -74,7 +74,7 @@ class InnerUserPayBack implements Consumer
                 $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount,
                      rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
                      payback_res = 0,created_at='$created_at',updated_at='$created_at'";
-                $data['sql'] = $sql1;
+                //$data['sql'] = $sql1;
                 self::$log->debug('--I am here--2---',$data);
                 $res_1 = Db::insert($sql1);
 
@@ -98,7 +98,7 @@ class InnerUserPayBack implements Consumer
                 $sql2 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_untradable = $untradable,before_tradable = $tradable,change_num = $amount,after_untradable = $untradable,
                    after_tradable=$after_tradable,created_at='$created_at',updated_at='$created_at'";
-                $data['sql'] = $sql2;
+                //$data['sql'] = $sql2;
                 $res_2 = Db::insert($sql2);
                 self::$log->debug('--I am here--3---',$data);
 
@@ -125,7 +125,7 @@ class InnerUserPayBack implements Consumer
                 $after_change = $coin - $amount;
                 $sql4 = "insert into coin_log_merchant_$ym set type=$type,order_no='$order_no',changer=$to_id,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_change=$coin,change_num=$amount,after_change=$after_change,created_at='$created_at',updated_at='$created_at'";
-                $data['sql'] = $sql4;
+                //$data['sql'] = $sql4;
                 $res_4 = Db::insert($sql4);
                 self::$log->debug('--I am here--4---',$data);
 
