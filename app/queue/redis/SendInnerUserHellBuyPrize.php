@@ -137,11 +137,11 @@ class SendInnerUserHellBuyPrize implements Consumer
                     Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
                     self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
                     //return [-1,'回款失败'];
+                }else{
+                    Redis::hSet($this->consume_order,$_order_no,1);
+                    self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
                 }
-                //DB::commit();
-                self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
-                Redis::hSet($this->consume_order,$_order_no,1);
-
+                DB::commit();
                 //return [1,'回款成功',['order_no'=>$order_no]];
             } catch (\Throwable $e) {
                 DB::rollBack();
