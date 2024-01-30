@@ -110,7 +110,7 @@ class InnerUserPayBack implements Consumer
                 $res_3 = Db::update($sql3);
 
                 //4.写入商户流水变化记录
-                $merchant_log = new CoinLogMerchant();
+                //$merchant_log = new CoinLogMerchant();
 //                $merchant_log->type = $this->orderType['MERCHANT_TO_USER'];
 //                $merchant_log->order_no = $order_no;
 //                $merchant_log->changer = $to_id;//$order_info->to_id;
