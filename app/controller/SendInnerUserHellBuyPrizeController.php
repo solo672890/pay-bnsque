@@ -42,13 +42,13 @@ class SendInnerUserHellBuyPrizeController
             ->first(['user_no','order_no_sale','prize_rate','prize_res']);
         $return = [1,'投递成功'];
         if(!$order_info)
-            $return = [-1,'订单没有找到'];
+            return [-1,'订单没有找到'];
 
         if(!$order_info->prize_res)
-            $return = [-1,'订单不需要发送奖励'];
+            return [-1,'订单不需要发送奖励'];
 
         if($order_info->prize_res == 3)
-            $return = [-1,'订单奖励已发送'];
+            return [-1,'订单奖励已发送'];
 
         if($order_info->prize_res == 1 || $order_info->prize_res == 2) {
             $order_sale = DB::table('order_sale_' . substr($order_info->order_no_sale, 0, 6))
@@ -58,7 +58,7 @@ class SendInnerUserHellBuyPrizeController
 
             $admin = Admin::where('role_id', '=', 3)->first(['id', 'coin']);
             if ($admin->coin < $prize_amount)
-                $return = [-1, '财务余额不够，不能发放奖励'];
+                return  [-1, '财务余额不够，不能发放奖励'];
 
             $buyer = User::where('user_no', '=', $order_info->user_no)->first(['untradable', 'tradable']);
 

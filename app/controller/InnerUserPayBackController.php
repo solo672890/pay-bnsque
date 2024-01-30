@@ -43,13 +43,13 @@ class InnerUserPayBackController
         self::$log->debug("===I'm here====",[]);
         $return = [1,'投递成功'];
         if(!$order_info)
-            $return = [-1,'订单没有找到'];
+            return [-1,'订单没有找到'];
 
         if(!$order_info->payback_res)
-            $return = [-1,'订单不需要回款'];
+            return [-1,'订单不需要回款'];
 
         if($order_info->payback_res == 3)
-            $return = [-1,'订单回款已经处理'];
+            return [-1,'订单回款已经处理'];
 
         $merchant = Merchant::find($order_info->to_id);
         if($merchant->coin < $order_info->amount)
@@ -59,7 +59,7 @@ class InnerUserPayBackController
         $user = User::where('user_no','=',$order_info->from_id)->first(['user_no','untradable','tradable']);
 
         if(!$user)
-            $return = [-1,'用户不存在'];
+            return [-1,'用户不存在'];
 
         self::$log->debug("===I'm here==3==",$return);
         $data = [
