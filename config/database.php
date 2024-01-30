@@ -20,12 +20,12 @@ return [
     'connections' => [
         'mysql' => [
             'driver'      => 'mysql',
-            'host'        => '172.31.46.250',
+            'host'        => 'database-1.cj86cw8wyyl2.ap-southeast-1.rds.amazonaws.com ',
             //'host'        => '127.0.0.1',
             'port'        => 3306,
             'database'    => 'yxpay',
             'username'    => 'root',
-            'password'    => '52mysql',//
+            'password'    => 'mysqlroot',//
             //'password'    => 'zeo57BK2xluuhBSB',//
             'unix_socket' => '',
             'charset'     => 'utf8',
