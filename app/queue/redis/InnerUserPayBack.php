@@ -48,8 +48,8 @@ class InnerUserPayBack implements Consumer
 
         $ym = $data['ym'];
         if(!Redis::hGet($this->consume_order,"pay_back:".$_order_no)){
-            DB::beginTransaction();
-            try {
+//            DB::beginTransaction();
+//            try {
                 $order_no = makeOrderNo();
                 self::$log->debug('--I am here--1---',$data);
 
@@ -74,6 +74,7 @@ class InnerUserPayBack implements Consumer
                 $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount
                      rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
                      payback_res = 0,created_at='$created_at',updated_at='$created_at'";
+                $data['sql'] = $sql1;
                 $res_1 = Db::insert($sql1);
                 self::$log->debug('--I am here--2---',$data);
 
@@ -96,6 +97,7 @@ class InnerUserPayBack implements Consumer
                 $sql2 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_untradable = $untradable,before_tradable = $tradable,change_num = $amount,after_untradable = $untradable,
                    after_tradable=$after_tradable,created_at='$created_at',updated_at='$created_at'";
+                $data['sql'] = $sql2;
                 $res_2 = Db::insert($sql2);
                 self::$log->debug('--I am here--3---',$data);
 
@@ -103,7 +105,8 @@ class InnerUserPayBack implements Consumer
                 //$res_3 = User::where('user_no','=',$user->user_no)->increment('tradable',$order_info->amount);
                 //$res_3 = User::where('user_no','=',$user_no)->increment('tradable',$amount);
                 $sql3 = "update user set tradable=tradable-$amount where user_no=$user_no";
-                $res_3 = Db::insert($sql3);
+                $data['sql'] = $sql3;
+                $res_3 = Db::update($sql3);
 
                 //4.写入商户流水变化记录
                 $merchant_log = new CoinLogMerchant();
@@ -121,13 +124,14 @@ class InnerUserPayBack implements Consumer
                 $after_change = $coin - $amount;
                 $sql4 = "insert into coin_log_merchant_$ym set type=$type,order_no='$order_no',changer=$to_id,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_change=$coin,change_num=$amount,after_change=$after_change,created_at='$created_at',updated_at='$created_at'";
+                $data['sql'] = $sql4;
                 $res_4 = Db::insert($sql4);
                 self::$log->debug('--I am here--4---',$data);
 
                 //5.修改商户的币数量
                 //$res_5 = Merchant::where('id','=',$to_id)->decrement('coin',$amount);
                 $sql5 = "update merchant set coin=coin-$amount where id=$to_id";
-                $res_5= Db::insert($sql5);
+                $res_5= Db::update($sql5);
                 self::$log->debug('--I am here--5---',$data);
 
                 //6.修改原订单状态
@@ -137,7 +141,7 @@ class InnerUserPayBack implements Consumer
                     ->update(['payback_res' => 3,'payback_tm' => date('Y-m-d H:i:s',time())]);
 
                 if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
-                    DB::rollBack();
+//                    DB::rollBack();
                     Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                     self::$log->error('--I am here 1-----',['msg'=>'回款失败','order_no'=>$order_no]);
                     //return [-1,'回款失败'];
@@ -147,12 +151,12 @@ class InnerUserPayBack implements Consumer
                 }
                 DB::commit();
                 //return [1,'回款成功',['order_no'=>$order_no]];
-            } catch (\Throwable $e) {
-                DB::rollBack();
+//            } catch (\Throwable $e) {
+//                DB::rollBack();
                 Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                 self::$log->debug('--I am here 3-----',['msg'=>'回款失败','order_no'=>$order_no]);
                 //return [-1,'回款失败'];
-            }
+//            }
         }
     }
 }

@@ -95,7 +95,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 //$res_3 = Admin::where('id', '=', $admin->id)->decrement('coin', $prize_amount);
                 //$res_3 = Admin::where('id', '=', $admin_id)->decrement('coin', $prize_amount);
                 $sql3 = "update admin set coin=coin-$prize_amount where id=$admin_id";
-                $res_3 = Db::insert($sql3);
+                $res_3 = Db::update($sql3);
 
                 //4.记录用户流水
 //            $user_log = new CoinLogUser();
@@ -123,7 +123,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 //$res_5 = User::where('user_no', '=', $order_buy->user_no)->increment('untradable', $prize_amount);
                 //$res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
                 $sql5 = "update user set untradable=untradable-$prize_amount where user_no=$user_no";
-                $res_5= Db::insert($sql5);
+                $res_5= Db::update($sql5);
                 self::$log->debug('--I am here--5---',$data);
 
                 //6.修改原来订单的奖励发放状态和时间
