@@ -67,7 +67,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 $created_at = date("Y-m-d H:i:s");
 
                 $type = $this->orderType['RATE_INNER_USER_PRIZE'];
-                $sql1 = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
+                $sql1 = "insert into order_admin_user_$ym set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
                    to_id=$user_no,pay_res=2,remark='$_order_no',created_at='$created_at'";
                 $res_1 = Db::insert($sql1);
                 self::$log->debug('--I am here--2---',$data);
@@ -86,7 +86,7 @@ class SendInnerUserHellBuyPrize implements Consumer
 //            $res_2 = $admin_log->save();
 
                 $after_change = $admin_coin - $prize_amount;
-                $sql2 = "insert into coin_log_admin set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                $sql2 = "insert into coin_log_admin_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
                    order_num = $amount,before_change = $admin_coin,change_num = $prize_amount,after_change=$after_change,created_at='$created_at'";
                 $res_2 = Db::insert($sql2);
                 self::$log->debug('--I am here--3---',$data);
@@ -113,7 +113,7 @@ class SendInnerUserHellBuyPrize implements Consumer
 //            $res_4 = $user_log->save();
 
                 $after_untradable = $untradable + $prize_amount;
-                $sql4 = "insert into coin_log_user set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                $sql4 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
                    order_num = $amount,before_untradable=$untradable,before_tradable=$tradable,change_num=$prize_amount,after_untradable=$after_untradable,
                     after_tradable = $tradable,created_at='$created_at'";
                 $res_4 = Db::insert($sql4);

@@ -71,7 +71,7 @@ class InnerUserPayBack implements Consumer
                 $created_at = date("Y-m-d H:i:s");
 
                 $type = $this->orderType['RATE_INNER_USER_PRIZE'];
-                $sql1 = "insert into order_user_merchant set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount
+                $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount
                      rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
                      payback_res = 0,created_at='$created_at'";
                 $res_1 = Db::insert($sql1);
@@ -93,7 +93,7 @@ class InnerUserPayBack implements Consumer
 //                $res_2 = $user_log->save();
 
                 $after_tradable = $tradable + $amount;
-                $sql2 = "insert into coin_log_user set type=$type,order_no='$order_no',changer=$user_no,from_id=$to_id,to_id = $from_id,
+                $sql2 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_untradable = $untradable,before_tradable = $tradable,change_num = $amount,after_untradable = $untradable,
                    after_tradable=$after_tradable,created_at='$created_at'";
                 $res_2 = Db::insert($sql2);
@@ -119,7 +119,7 @@ class InnerUserPayBack implements Consumer
 //                $res_4 = $merchant_log->save();
 
                 $after_change = $coin - $amount;
-                $sql4 = "insert into coin_log_merchant set type=$type,order_no='$order_no',changer=$to_id,from_id=$to_id,to_id = $from_id,
+                $sql4 = "insert into coin_log_merchant_$ym set type=$type,order_no='$order_no',changer=$to_id,from_id=$to_id,to_id = $from_id,
                    order_num = $amount,before_change=$coin,change_num=$amount,after_change=$after_change,created_at='$created_at'";
                 $res_4 = Db::insert($sql4);
                 self::$log->debug('--I am here--4---',$data);
