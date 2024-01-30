@@ -48,8 +48,8 @@ class SendInnerUserHellBuyPrize implements Consumer
 
         $ym = $data['ym'];
 
-        DB::beginTransaction();
-        try {
+//        DB::beginTransaction();
+//        try {
             $order_no = makeOrderNo();
             self::$log->debug('--I am here--1---',$data);
             //1.写入订单记录，财务向用户转账
@@ -118,10 +118,10 @@ class SendInnerUserHellBuyPrize implements Consumer
             self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
 
             //return [1,'回款成功',['order_no'=>$order_no]];
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
-            //return [-1,'回款失败'];
-        }
+//        } catch (\Throwable $e) {
+//            DB::rollBack();
+//            self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+//            //return [-1,'回款失败'];
+//        }
     }
 }
