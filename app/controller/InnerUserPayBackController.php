@@ -18,7 +18,7 @@ class InnerUserPayBackController
     public $orderType;
 
     public function __construct(){
-        //self::$log = Log::channel();
+        self::$log = Log::channel();
         $this->orderType = Statics::orderType();
     }
 
@@ -40,6 +40,7 @@ class InnerUserPayBackController
             ->where('type','=',$this->orderType['USER_TO_MERCHANT'])
             ->where('order_no','=',$order_no)
             ->first();
+        self::$log->debug("===I'm here====",[]);
         $return = [1,'投递成功'];
         if(!$order_info)
             $return = [-1,'订单没有找到'];
@@ -53,12 +54,14 @@ class InnerUserPayBackController
         $merchant = Merchant::find($order_info->to_id);
         if($merchant->coin < $order_info->amount)
             $return = [-1,'商户余额不够'];
+        self::$log->debug("===I'm here==2==",$return);
 
         $user = User::where('user_no','=',$order_info->from_id)->first(['user_no','untradable','tradable']);
 
         if(!$user)
             $return = [-1,'用户不存在'];
 
+        self::$log->debug("===I'm here==3==",$return);
         $data = [
             'merchant' => $merchant,
             'amount' => $order_info->amount,
@@ -72,6 +75,7 @@ class InnerUserPayBackController
             'tradable' => $user->tradable
         ];
         $data['ym'] = $ym;
+        self::$log->debug("===I'm here==4==",$data);
 
         //$data = ['to' => 'tom@gmail.com', 'content' => 'hello'];
         // 投递消息
