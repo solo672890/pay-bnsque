@@ -142,7 +142,7 @@ class InnerUserPayBack implements Consumer
                     ->update(['payback_res' => 3,'payback_tm' => date('Y-m-d H:i:s',time())]);
 
                 if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
-//                    DB::rollBack();
+                    DB::rollBack();
                     Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                     self::$log->error('--I am here 1-----',['msg'=>'回款失败','order_no'=>$order_no]);
                     //return [-1,'回款失败'];
