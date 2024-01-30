@@ -11,7 +11,7 @@ class Merchant extends Model
      *
      * @var string
      */
-    protected $table = 'Merchant';
+    protected $table = 'merchant';
 
     /**
      * The primary key associated with the table.
