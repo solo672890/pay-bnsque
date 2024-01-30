@@ -49,7 +49,7 @@ class SendInnerUserHellBuyPrize implements Consumer
         $admin_coin = $data['admin_coin'];
 
         $ym = $data['ym'];
-        if(!Redis::hGet($this->consume_order,$_order_no)){
+        if(!Redis::hGet($this->consume_order,"buy_prize:".$_order_no)){
             DB::beginTransaction();
             try {
                 $order_no = makeOrderNo();
@@ -134,7 +134,7 @@ class SendInnerUserHellBuyPrize implements Consumer
 
                 if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
                     DB::rollBack();
-                    Redis::hSet($this->consume_order,$_order_no,0);
+                    Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
                     self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
                     //return [-1,'回款失败'];
                 }
@@ -145,7 +145,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 //return [1,'回款成功',['order_no'=>$order_no]];
             } catch (\Throwable $e) {
                 DB::rollBack();
-                Redis::hSet($this->consume_order,$_order_no,0);
+                Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
                 self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
                 //return [-1,'回款失败'];
             }
