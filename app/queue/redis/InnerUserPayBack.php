@@ -71,7 +71,7 @@ class InnerUserPayBack implements Consumer
                 $created_at = date("Y-m-d H:i:s");
 
                 $type = $this->orderType['RATE_INNER_USER_PRIZE'];
-                $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount
+                $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount,
                      rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
                      payback_res = 0,created_at='$created_at',updated_at='$created_at'";
                 $data['sql'] = $sql1;
