@@ -75,8 +75,9 @@ class InnerUserPayBack implements Consumer
                      rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
                      payback_res = 0,created_at='$created_at',updated_at='$created_at'";
                 $data['sql'] = $sql1;
-                $res_1 = Db::insert($sql1);
                 self::$log->debug('--I am here--2---',$data);
+                $res_1 = Db::insert($sql1);
+
 
                 //2.写入玩家流水变化记录
 //                $user_log = new CoinLogUser();
