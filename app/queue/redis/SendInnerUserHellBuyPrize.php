@@ -62,9 +62,11 @@ class SendInnerUserHellBuyPrize implements Consumer
 //            $order->pay_res = 2;
 //            $order->remark = $_order_no;//$this->order_no; //用买单订单号作为备注!!!!!
 //            $res_1 = $order->save();
+            $created_at = date("Y-m-d H:i:s");
 
             $type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $sql = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,to_id=$user_no,pay_res=2,remark='$_order_no'";
+            $sql = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
+                   to_id=$user_no,pay_res=2,remark='$_order_no',created_at='$created_at'";
             $res_1 = Db::insert($sql);
             self::$log->debug('--I am here--2---',$data);
 
