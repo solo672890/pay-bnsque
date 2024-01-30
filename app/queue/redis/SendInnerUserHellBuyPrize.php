@@ -6,10 +6,11 @@ use Webman\RedisQueue\Consumer;
 use support\Log;
 use support\Db;
 use app\model\User;
-use app\Model\OrderAdminUser;
+use support\Redis;
+//use app\Model\OrderAdminUser;
 use app\Model\CoinLogUser;
-use app\Model\CoinLogAdmin;
-use app\model\Admin;
+//use app\Model\CoinLogAdmin;
+//use app\model\Admin;
 
 class SendInnerUserHellBuyPrize implements Consumer
 {
@@ -21,6 +22,7 @@ class SendInnerUserHellBuyPrize implements Consumer
     public $connection = 'default';
 
     public $orderType;
+    public $consume_order = "ORDER_SUCCES";
 
     public function __construct()
     {
@@ -47,6 +49,9 @@ class SendInnerUserHellBuyPrize implements Consumer
         $admin_coin = $data['admin_coin'];
 
         $ym = $data['ym'];
+        if(!Redis::hGet($this->consume_order,$_order_no)){
+
+        }
 
 //        DB::beginTransaction();
 //        try {
@@ -65,48 +70,63 @@ class SendInnerUserHellBuyPrize implements Consumer
             $created_at = date("Y-m-d H:i:s");
 
             $type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $sql = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
+            $sql1 = "insert into order_admin_user set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
                    to_id=$user_no,pay_res=2,remark='$_order_no',created_at='$created_at'";
-            $res_1 = Db::insert($sql);
+            $res_1 = Db::insert($sql1);
             self::$log->debug('--I am here--2---',$data);
 
             //2.记录财务流水
-            $admin_log = new CoinLogAdmin();
-            $admin_log->type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $admin_log->order_no = $order_no;
-            $admin_log->changer = $user_no;//$order_buy->user_no;
-            $admin_log->from_id = $admin_id;//$admin->id;
-            $admin_log->to_id = $user_no;//$order_buy->user_no;
-            $admin_log->order_num = $amount;//$order_sale->amount;
-            $admin_log->before_change = $admin_coin;//$admin->coin;
-            $admin_log->change_num = $prize_amount;
-            $admin_log->after_change = $admin_coin - $prize_amount;//$admin->coin - $prize_amount;
-            $res_2 = $admin_log->save();
+//            $admin_log = new CoinLogAdmin();
+//            $admin_log->type = $this->orderType['RATE_INNER_USER_PRIZE'];
+//            $admin_log->order_no = $order_no;
+//            $admin_log->changer = $user_no;//$order_buy->user_no;
+//            $admin_log->from_id = $admin_id;//$admin->id;
+//            $admin_log->to_id = $user_no;//$order_buy->user_no;
+//            $admin_log->order_num = $amount;//$order_sale->amount;
+//            $admin_log->before_change = $admin_coin;//$admin->coin;
+//            $admin_log->change_num = $prize_amount;
+//            $admin_log->after_change = $admin_coin - $prize_amount;//$admin->coin - $prize_amount;
+//            $res_2 = $admin_log->save();
+
+            $after_change = $admin_coin - $prize_amount;
+            $sql2 = "insert into coin_log_admin set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                   order_num = $amount,before_change = $admin_coin,change_num = $prize_amount,after_change=$after_change,created_at='$created_at'";
+            $res_2 = Db::insert($sql2);
             self::$log->debug('--I am here--3---',$data);
 
             //3.减少财务的币
             //$res_3 = Admin::where('id', '=', $admin->id)->decrement('coin', $prize_amount);
-            $res_3 = Admin::where('id', '=', $admin_id)->decrement('coin', $prize_amount);
+            //$res_3 = Admin::where('id', '=', $admin_id)->decrement('coin', $prize_amount);
+            $sql3 = "update admin set coin=coin-$prize_amount where id=$admin_id";
+            $res_3 = Db::insert($sql3);
 
             //4.记录用户流水
-            $user_log = new CoinLogUser();
-            $user_log->type = $this->orderType['RATE_INNER_USER_PRIZE'];
-            $user_log->order_no = $order_no;
-            $user_log->changer = $user_no;//$order_buy->user_no;
-            $user_log->from_id = $admin_id;//$admin->id;
-            $user_log->to_id = $user_no;//$order_buy->user_no;
-            $user_log->order_num = $amount;//$order_sale->amount;
-            $user_log->before_untradable = $untradable;//$buyer->untradable;
-            $user_log->before_tradable = $tradable;//$buyer->tradable;
-            $user_log->change_num = $prize_amount;
-            $user_log->after_untradable = $untradable + $prize_amount;//$buyer->untradable + $prize_amount;
-            $user_log->after_tradable = $tradable;//$buyer->tradable;
-            $res_4 = $user_log->save();
+//            $user_log = new CoinLogUser();
+//            $user_log->type = $this->orderType['RATE_INNER_USER_PRIZE'];
+//            $user_log->order_no = $order_no;
+//            $user_log->changer = $user_no;//$order_buy->user_no;
+//            $user_log->from_id = $admin_id;//$admin->id;
+//            $user_log->to_id = $user_no;//$order_buy->user_no;
+//            $user_log->order_num = $amount;//$order_sale->amount;
+//            $user_log->before_untradable = $untradable;//$buyer->untradable;
+//            $user_log->before_tradable = $tradable;//$buyer->tradable;
+//            $user_log->change_num = $prize_amount;
+//            $user_log->after_untradable = $untradable + $prize_amount;//$buyer->untradable + $prize_amount;
+//            $user_log->after_tradable = $tradable;//$buyer->tradable;
+//            $res_4 = $user_log->save();
+
+            $after_untradable = $untradable + $prize_amount;
+            $sql4 = "insert into coin_log_user set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                   order_num = $amount,before_untradable=$untradable,before_tradable=$tradable,change_num=$prize_amount,after_untradable=$after_untradable,
+                    after_tradable = $tradable,created_at='$created_at'";
+            $res_4 = Db::insert($sql4);
             self::$log->debug('--I am here--4---',$data);
 
             //5.增加用户的币
             //$res_5 = User::where('user_no', '=', $order_buy->user_no)->increment('untradable', $prize_amount);
-            $res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
+            //$res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
+            $sql5 = "update user set untradable=untradable-$prize_amount where user_no=$user_no";
+            $res_5= Db::insert($sql5);
             self::$log->debug('--I am here--5---',$data);
 
             //6.修改原来订单的奖励发放状态和时间
