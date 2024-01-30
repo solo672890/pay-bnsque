@@ -105,7 +105,7 @@ class InnerUserPayBack implements Consumer
                 //3.修改玩家的币数量
                 //$res_3 = User::where('user_no','=',$user->user_no)->increment('tradable',$order_info->amount);
                 //$res_3 = User::where('user_no','=',$user_no)->increment('tradable',$amount);
-                $sql3 = "update user set tradable=tradable-$amount where user_no=$user_no";
+                $sql3 = "update user set tradable=tradable+$amount where user_no=$user_no";
                 $data['sql'] = $sql3;
                 $res_3 = Db::update($sql3);
 
