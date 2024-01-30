@@ -48,8 +48,8 @@ class InnerUserPayBack implements Consumer
 
         $ym = $data['ym'];
         if(!Redis::hGet($this->consume_order,"pay_back:".$_order_no)){
-//            DB::beginTransaction();
-//            try {
+            DB::beginTransaction();
+            try {
                 $order_no = makeOrderNo();
                 self::$log->debug('--I am here--1---',$data);
 
@@ -152,12 +152,12 @@ class InnerUserPayBack implements Consumer
                 }
                 DB::commit();
                 //return [1,'回款成功',['order_no'=>$order_no]];
-//            } catch (\Throwable $e) {
+            } catch (\Throwable $e) {
 //                DB::rollBack();
                 Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                 self::$log->debug('--I am here 3-----',['msg'=>'回款失败','order_no'=>$order_no]);
                 //return [-1,'回款失败'];
-//            }
+            }
         }
     }
 }
