@@ -20,7 +20,7 @@ return [
     'connections' => [
         'mysql' => [
             'driver'      => 'mysql',
-            'host'        => 'database-1.cj86cw8wyyl2.ap-southeast-1.rds.amazonaws.com ',
+            'host'        => 'database-1.cj86cw8wyyl2.ap-southeast-1.rds.amazonaws.com',
             //'host'        => '127.0.0.1',
             'port'        => 3306,
             'database'    => 'yxpay',
