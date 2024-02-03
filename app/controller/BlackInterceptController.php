@@ -16,21 +16,20 @@ class BlackInterceptController
     public static $log;
     public $delayTime = 15;
 
+    private $defintionKey='jsowoeksdsjwewedq';
+    private $defintionVal='jsowoeksdsjwejswd';
+
     public function __construct(){
         self::$log = Log::channel();
     }
 
-//    /*执行不成功 === 用户信息放入队列中*/
-//    public function userQueue($data){
-//        // 投递消息
-//        Redis::send($this->queue, $data);
-//        // 投递延迟消息，消息会在60秒后处理
-//        Redis::send($this->queue, $data, 60);
-//    }
     //同步处理
     public function synQueue(Request $request)
     {
-        // 队列名
+        if($request->post($this->defintionKey,'') !== $this->defintionVal){
+            return json(['code' => 0, 'msg' => '请求的随机key不对']);
+        }
+
         $user_no = $request->post('user_no');
         $rule_times_1 = $request->post('rule_times_1');
         $ban_time_1 = $request->post('ban_time_1');
@@ -38,6 +37,7 @@ class BlackInterceptController
 
         if(!$user_no)
             return '参数用户编号[user_no]必传';
+
         $data = [
             'user_no' => $user_no,
             'rule_times_1' => $rule_times_1,
@@ -45,7 +45,6 @@ class BlackInterceptController
             'ban_time_2' => $ban_time_2
         ];
 
-        //$data = ['to' => 'tom@gmail.com', 'content' => 'hello'];
         // 投递消息
         Redis::send($this->queue, $data);
 
@@ -54,6 +53,7 @@ class BlackInterceptController
         return json(['code' => 0, 'msg' => '数据投递成功']);
     }
 
+    /*
     public function test(){
         $data = [
             'user_no' => 2.10,
@@ -64,8 +64,10 @@ class BlackInterceptController
         $data['ym'] = "202401";
         Redis::send($this->queue, $data);
     }
+    */
 
     //异步处理
+    /*
     public function asynQueue(Request $request)
     {
         // 队列名
@@ -79,4 +81,6 @@ class BlackInterceptController
 
         //return response('redis queue test');
     }
+    */
+
 }

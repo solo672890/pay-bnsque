@@ -26,4 +26,11 @@ class CoinLogAdmin extends Model
      * @var bool
      */
     public $timestamps = true;
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        $this->init();
+    }
+
 }

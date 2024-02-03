@@ -18,6 +18,9 @@ class SendInnerUserHellBuyPrizeController
     public static $log;
     public $orderType;
 
+    private $defintionKey='sjsnsdhwldisdsddd';
+    private $defintionVal='sjsnsdhwldisdsjsw';
+
     public function __construct(){
         //self::$log = Log::channel();
         $this->orderType = Statics::orderType();
@@ -33,7 +36,10 @@ class SendInnerUserHellBuyPrizeController
     //同步处理
     public function synQueue(Request $request)
     {
-        // 队列名
+        if($request->post($this->defintionKey,'') !== $this->defintionVal){
+            return json(['code' => 0, 'msg' => '请求的随机key不对']);
+        }
+
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 

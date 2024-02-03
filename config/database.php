@@ -17,16 +17,36 @@ return [
     'default' => 'mysql',
 
     // 各种数据库配置
+//    'connections' => [
+//        'mysql' => [
+//            'driver'      => 'mysql',
+//            'host'        => 'database-1.cj86cw8wyyl2.ap-southeast-1.rds.amazonaws.com',
+//            //'host'        => '127.0.0.1',
+//            'port'        => 3306,
+//            'database'    => 'yxpay',
+//            'username'    => 'root',
+//            'password'    => 'mysqlroot',//
+//            //'password'    => 'zeo57BK2xluuhBSB',//
+//            'unix_socket' => '',
+//            'charset'     => 'utf8',
+//            'collation'   => 'utf8_unicode_ci',
+//            'prefix'      => '',
+//            'strict'      => true,
+//            'engine'      => null,
+//            'options' => [
+//                \PDO::ATTR_TIMEOUT => 3
+//            ]
+//        ],
+//    ],
+
     'connections' => [
         'mysql' => [
             'driver'      => 'mysql',
-            'host'        => 'database-1.cj86cw8wyyl2.ap-southeast-1.rds.amazonaws.com',
-            //'host'        => '127.0.0.1',
+            'host'        => '47.128.15.179',
             'port'        => 3306,
             'database'    => 'yxpay',
             'username'    => 'root',
-            'password'    => 'mysqlroot',//
-            //'password'    => 'zeo57BK2xluuhBSB',//
+            'password'    => '52mysql',
             'unix_socket' => '',
             'charset'     => 'utf8',
             'collation'   => 'utf8_unicode_ci',
@@ -37,7 +57,6 @@ return [
                 \PDO::ATTR_TIMEOUT => 3
             ]
         ],
-
-
     ],
+
 ];

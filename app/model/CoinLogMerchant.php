@@ -3,9 +3,12 @@
 namespace app\model;
 
 use support\Model;
+use app\traits\TableTrait;
 
 class CoinLogMerchant extends Model
 {
+    use TableTrait;
+
     /**
      * The table associated with the model.
      *
@@ -25,5 +28,12 @@ class CoinLogMerchant extends Model
      *
      * @var bool
      */
-    public $timestamps = false;
+    public $timestamps = false; //true
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+        $this->init();
+    }
+
 }

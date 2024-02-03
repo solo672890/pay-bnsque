@@ -17,22 +17,21 @@ class InnerUserPayBackController
     public static $log;
     public $orderType;
 
+    private $defintionKey='sdjksdsskdnsdhmkl';
+    private $defintionVal='sdjksdsskdnsdjhqw';
+
     public function __construct(){
         self::$log = Log::channel();
         $this->orderType = Statics::orderType();
     }
 
-//    /*执行不成功 === 用户信息放入队列中*/
-//    public function userQueue($data){
-//        // 投递消息
-//        Redis::send($this->queue, $data);
-//        // 投递延迟消息，消息会在60秒后处理
-//        Redis::send($this->queue, $data, 60);
-//    }
     //同步处理
     public function synQueue(Request $request)
     {
-        // 队列名
+        if($request->post($this->defintionKey,'') !== $this->defintionVal){
+            return json(['code' => 0, 'msg' => '请求的随机key不对']);
+        }
+
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 
@@ -54,10 +53,8 @@ class InnerUserPayBackController
         $merchant = Merchant::find($order_info->to_id);
         if($merchant->coin < $order_info->amount)
             $return = [-1,'商户余额不够'];
-        self::$log->debug("===I'm here==2==",$return);
 
         $user = User::where('user_no','=',$order_info->from_id)->first(['user_no','untradable','tradable']);
-
         if(!$user)
             return [-1,'用户不存在'];
 

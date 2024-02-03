@@ -1,0 +1,115 @@
+<?php
+namespace app\queue\redis;
+
+use app\enum\Statics;
+use Webman\RedisQueue\Consumer;
+use support\Log;
+use support\Db;
+use app\model\User;
+use support\Redis;
+//use app\Model\OrderAdminUser;
+use app\Model\CoinLogUser;
+//use app\Model\CoinLogAdmin;
+use app\model\Admin;
+
+class SendInnerUserHellBuyPrizebak implements Consumer
+{
+    // 要消费的队列名
+    //public $queue = 'buy-prize';
+    public $queue = 'buy-prize-bak';
+    public static $log;
+
+    // 连接名，对应 plugin/webman/redis-queue/redis.php 里的连接`
+    public $connection = 'default';
+
+    public $orderType;
+    public $consume_order = "ORDER_SUCCES";
+
+    public function __construct()
+    {
+        self::$log = Log::channel('buy_prize');
+        $this->orderType = Statics::orderType();
+    }
+
+    // 消费
+    public function consume($data)
+    {
+
+        self::$log->debug('--I am come in-----',$data);
+
+        $user_no = $data['user_no'];
+
+        $_order_no = $data['order_no'];
+        $prize_amount = $data['prize_amount'];
+        $admin_id = $data['admin_id'];
+
+        $untradable = $data['untradable'];
+        $tradable = $data['tradable'];
+
+        $amount = $data['amount'];
+        $admin_coin = $data['admin_coin'];
+
+        $ym = $data['ym'];
+        if(!Redis::hGet($this->consume_order,"buy_prize:".$_order_no)){
+            DB::beginTransaction();
+            try {
+                $order_no = makeOrderNo();
+                self::$log->debug('--I am here--1---',[]);
+                //1.写入订单记录，财务向用户转账
+                $created_at = date("Y-m-d H:i:s");
+                $type = $this->orderType['RATE_INNER_USER_PRIZE'];
+                $sql1 = "insert into order_admin_user_$ym set type=$type,order_no='$order_no',amount=$prize_amount,from_id=$admin_id,
+                   to_id=$user_no,pay_res=2,remark='$_order_no',created_at='$created_at',updated_at='$created_at'";
+                $res_1 = Db::insert($sql1);
+                self::$log->debug('--I am here--2---',[]);
+
+                //2.记录财务流水
+                $after_change = $admin_coin - $prize_amount;
+                $sql2 = "insert into coin_log_admin_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                   order_num = $amount,before_change = $admin_coin,change_num = $prize_amount,after_change=$after_change,created_at='$created_at',updated_at='$created_at'";
+                $res_2 = Db::insert($sql2);
+                self::$log->debug('--I am here--3---',[]);
+
+                //3.减少财务的币
+                $sql3 = "update admin set coin=coin-$prize_amount where id=$admin_id";
+                $res_3 = Db::update($sql3);
+
+                //4.记录用户流水
+                $after_untradable = $untradable + $prize_amount;
+                $sql4 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$admin_id,to_id = $user_no,
+                   order_num = $amount,before_untradable=$untradable,before_tradable=$tradable,change_num=$prize_amount,after_untradable=$after_untradable,
+                    after_tradable = $tradable,created_at='$created_at',updated_at='$created_at'";
+                $res_4 = Db::insert($sql4);
+                self::$log->debug('--I am here--4---',[]);
+
+                //5.增加用户的币
+                $sql5 = "update user set untradable=untradable-$prize_amount where user_no=$user_no";
+                $res_5= Db::update($sql5);
+                self::$log->debug('--I am here--5---',[]);
+
+                //6.修改原来订单的奖励发放状态和时间
+                $res_6 = DB::table('order_buy_' . $ym)//$this->order_no
+                ->where('order_no', '=', $_order_no)//$this->order_no
+                ->update(['prize_res' => 3, 'prize_tm' => date('Y-m-d H:i:s')]);
+                self::$log->debug('--I am here--6---',[]);
+
+                if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
+                    DB::rollBack();
+                    Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
+                    self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+                    //return [-1,'回款失败'];
+                }else{
+                    Redis::hSet($this->consume_order,$_order_no,1);
+                    self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
+                }
+                DB::commit();
+                //return [1,'回款成功',['order_no'=>$order_no]];
+            } catch (\Throwable $e) {
+                DB::rollBack();
+                Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
+                self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+                //return [-1,'回款失败'];
+            }
+        }
+    }
+}

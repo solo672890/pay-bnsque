@@ -13,10 +13,17 @@
  */
 
 return [
+//    'default' => [
+//        'host' => '172.31.37.151',
+//        //'host' => '127.0.0.1',
+//        //'password' => null,
+//        'password' => '52redis',
+//        'port' => 6379,
+//        'database' => 8,
+//    ],
+
     'default' => [
-        'host' => '172.31.37.151',
-        //'host' => '127.0.0.1',
-        //'password' => null,
+        'host' => '47.128.15.179', //测试服
         'password' => '52redis',
         'port' => 6379,
         'database' => 8,
