@@ -66,6 +66,7 @@ class InnerUserPayBackController
             'from_id' =>$order_info->from_id,
             'coin' => $merchant->coin,
             'order_no' => $order_no,
+            'user_no' => $order_info->from_id,
             'untradable' => $user->untradable,
             'tradable' => $user->tradable
         ];

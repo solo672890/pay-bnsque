@@ -28,7 +28,7 @@ class CoinLogMerchant extends Model
      *
      * @var bool
      */
-    public $timestamps = false; //true
+    public $timestamps = true; //false
 
     public function __construct(array $attributes = [])
     {
