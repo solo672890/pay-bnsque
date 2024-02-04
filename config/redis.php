@@ -12,20 +12,13 @@
  * @license   http://www.opensource.org/licenses/mit-license.php MIT License
  */
 
-return [
-//    'default' => [
-//        'host' => '172.31.37.151',
-//        //'host' => '127.0.0.1',
-//        //'password' => null,
-//        'password' => '52redis',
-//        'port' => 6379,
-//        'database' => 8,
-//    ],
+$envConfig=envs('redis');
 
+return [
     'default' => [
-        'host' => '47.128.15.179', //测试服
-        'password' => '52redis',
-        'port' => 6379,
-        'database' => 8,
+        'host' => $envConfig['host'],
+        'password' => $envConfig['password'],
+        'port' => $envConfig['port'],
+        'database' => 6,
     ],
 ];

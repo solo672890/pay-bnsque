@@ -33,6 +33,7 @@ class SendInnerUserHellBuyPrizeController
 //        // 投递延迟消息，消息会在60秒后处理
 //        Redis::send($this->queue, $data, 60);
 //    }
+
     //同步处理
     public function synQueue(Request $request)
     {
@@ -81,8 +82,6 @@ class SendInnerUserHellBuyPrizeController
             $data['ym'] = $ym;
             Redis::send($this->queue, $data);
         }
-        //$data = ['to' => 'tom@gmail.com', 'content' => 'hello'];
-        // 投递消息
 
         // 投递延迟消息，消息会在60秒后处理
         //Redis::send($this->queue, $data, 60);//投递成功Redis::send() 返回true，否则返回false或者抛出异常。

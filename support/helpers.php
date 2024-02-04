@@ -47,7 +47,13 @@ function run_path(string $path = ''): string
     return path_combine($runPath, $path);
 }
 
-
+function envs($key, $default = null) {
+    static $env_config = [];
+    if (!$env_config) {
+        $env_config = include '.env';
+    }
+    return $env_config[$key]??$default;
+}
 
 /**
  * if the param $path equal false,will return this program current execute directory
