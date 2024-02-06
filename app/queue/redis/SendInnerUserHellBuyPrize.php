@@ -18,7 +18,7 @@ class SendInnerUserHellBuyPrize implements Consumer
     public $queue = 'buy-prize';
     public static $log;
 
-    // 连接名，对应 plugin/webman/redis-queue/redis.php 里的连接`
+    // 连接名，对应 plugin/webman/redis-queue/redis.php 里的连接
     public $connection = 'default';
 
     public $orderType;
@@ -38,19 +38,16 @@ class SendInnerUserHellBuyPrize implements Consumer
         self::$log->debug('--I am come in-----',$data);
 
         $user_no = $data['user_no'];
-
         $_order_no = $data['order_no'];
         $prize_amount = $data['prize_amount'];
         $admin_id = $data['admin_id'];
-
         $untradable = $data['untradable'];
         $tradable = $data['tradable'];
-
         $amount = $data['amount'];
         $admin_coin = $data['admin_coin'];
 
         $ym = $data['ym'];
-        if(!Redis::hGet($this->consume_order,"buy_prize:".$_order_no)){
+        //if(!Redis::hGet($this->consume_order,"buy_prize:".$_order_no)){
             DB::beginTransaction();
             try {
                 $order_no = makeOrderNo();
@@ -138,31 +135,35 @@ class SendInnerUserHellBuyPrize implements Consumer
                 $res_6 = DB::table('order_buy_' . $ym)//$this->order_no
                 ->where('order_no', '=', $_order_no)//$this->order_no
                 ->update(['prize_res' => 3, 'prize_tm' => date('Y-m-d H:i:s')]);
-                self::$log->debug('--I am here--6---',[]);
 
                 if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
                     DB::rollBack();
-                    Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
-                    Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
+
+                    //Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
+                    //Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
                     self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
                     //return [-1,'回款失败'];
                 }else{
+                    DB::commit();
+                    //return [1,'回款成功',['order_no'=>$order_no]];
+
                     //Redis::hSet($this->consume_order,$_order_no,1);
-                    Redis::hSet($this->consume_order,'buy_prize:'.$_order_no,1);
-                    Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
+                    //Redis::hSet($this->consume_order,'buy_prize:'.$_order_no,1);
+                    //Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
                     self::$log->debug('--I am here 2-----',['msg'=>'奖励发送成功','order_no'=>$order_no]);
                 }
-                DB::commit();
-                //return [1,'回款成功',['order_no'=>$order_no]];
+
             } catch (\Throwable $e) {
                 DB::rollBack();
-                Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
-                Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
-                //self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]); //?????????????????????
                 self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$_order_no]);
+                throw new \Exception('奖励发送失败');
+
+                //Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
+                //Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
+                //self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]); //?????????????????????
                 //return [-1,'回款失败'];
             }
         }
-    }
+    //}
 
 }
