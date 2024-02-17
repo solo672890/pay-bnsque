@@ -35,51 +35,66 @@ class InnerUserPayBackController
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 
-        $order_info = DB::table("order_user_merchant_{$ym}")
-            ->where('type','=',$this->orderType['USER_TO_MERCHANT'])
-            ->where('order_no','=',$order_no)
-            ->first();
-        self::$log->debug("===I'm here====",[]);
-        $return = [1,'投递成功'];
-        if(!$order_info)
-            return [-1,'订单没有找到'];
 
-        if(!$order_info->payback_res)
-            return [-1,'订单不需要回款'];
+        if(envs('env','')==='test'){
+            $ym='202402';
+        }
+        try {
+            $order_info = DB::table("order_user_merchant_{$ym}")
+                ->where('type','=',$this->orderType['USER_TO_MERCHANT'])
+                ->where('order_no','=',$order_no)
+                ->first();
 
-        if($order_info->payback_res == 3)
-            return [-1,'订单回款已经处理'];
+            self::$log->debug("===I'm here====",[]);
 
-        $merchant = Merchant::find($order_info->to_id);
-        if($merchant->coin < $order_info->amount)
-            $return = [-1,'商户余额不够'];
+            if(!$order_info){
+                return json(['code' => -1, 'msg' => '订单没有找到']);
+            }
 
-        $user = User::where('user_no','=',$order_info->from_id)->first(['user_no','untradable','tradable']);
-        if(!$user)
-            return [-1,'用户不存在'];
+            if(!$order_info->payback_res){
+                return json(['code' => -1, 'msg' => '订单不需要回款']);
+            }
 
-        self::$log->debug("===I'm here==3==",$return);
-        $data = [
-            'merchant' => $merchant,
-            'amount' => $order_info->amount,
-            'to_id' => $order_info->to_id,
-            'from_id' =>$order_info->from_id,
-            'coin' => $merchant->coin,
-            'order_no' => $order_no,
-            'user_no' => $order_info->from_id,
-            'untradable' => $user->untradable,
-            'tradable' => $user->tradable
-        ];
-        $data['ym'] = $ym;
-        self::$log->debug("===I'm here==4==",$data);
+            if($order_info->payback_res == 3){
+                return json(['code' => -1, 'msg' => '订单回款已经处理']);
+            }
 
-        //$data = ['to' => 'tom@gmail.com', 'content' => 'hello'];
-        // 投递消息
-        Redis::send($this->queue, $data);
 
-        // 投递延迟消息，消息会在60秒后处理
-        //Redis::send($this->queue, $data, 60);//投递成功Redis::send() 返回true，否则返回false或者抛出异常。
-        return json(['code' => 0, 'msg' => $return]);
+            $merchant = Merchant::find($order_info->to_id);
+            if($merchant->coin < $order_info->amount){
+                return json(['code' => -1, 'msg' => '商户余额不够']);
+            }
+
+            $user = User::where('user_no','=',$order_info->from_id)->first(['user_no','untradable','tradable']);
+            if(!$user){
+                return json(['code' => -1, 'msg' => '用户不存在']);
+            }
+
+
+            $data = [
+                'merchant' => $merchant,
+                'amount' => $order_info->amount,
+                'to_id' => $order_info->to_id,
+                'from_id' =>$order_info->from_id,
+                'coin' => $merchant->coin,
+                'order_no' => $order_no,
+                'user_no' => $order_info->from_id,
+                'untradable' => $user->untradable,
+                'tradable' => $user->tradable
+            ];
+            $data['ym'] = $ym;
+
+            //$data = ['to' => 'tom@gmail.com', 'content' => 'hello'];
+            // 投递消息
+            Redis::send($this->queue, $data);
+
+            // 投递延迟消息，消息会在60秒后处理
+            //Redis::send($this->queue, $data, 60);//投递成功Redis::send() 返回true，否则返回false或者抛出异常。
+            return json(['code' => 0, 'msg' => '投递成功']);
+        }catch (\Exception $exception){
+            var_dump($exception->getMessage());
+        }
+
     }
 
     //异步处理
