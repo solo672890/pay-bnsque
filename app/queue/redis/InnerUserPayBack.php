@@ -104,13 +104,13 @@ class InnerUserPayBack implements Consumer
                 $res_2 = $user_log->save();
 
 
-                //3.修改玩家的币数量
+                //3.修改玩家的币数量 --> 改成在消费者队列中 先加币
                 /*
                 $sql3 = "update user set tradable=tradable+$amount where user_no=$user_no";
                 $data['sql'] = $sql3;
                 $res_3 = Db::update($sql3);
                 */
-                $res_3 = User::where('user_no','=',$user_no)->increment('tradable',$amount);
+                //$res_3 = User::where('user_no','=',$user_no)->increment('tradable',$amount);
 
 
                 //4.写入商户流水变化记录
@@ -135,14 +135,13 @@ class InnerUserPayBack implements Consumer
                 $res_4 = $merchant_log->save();
 
 
-                //5.修改商户的币数量
+                //5.修改商户的币数量 --> 改成在消费者队列中先扣币
                 /*
                 $sql5 = "update merchant set coin=coin-$amount where id=$to_id";
                 $res_5= Db::update($sql5);
                 self::$log->debug('--I am here--5---',[]);
                 */
-                $res_5 = Merchant::where('id','=',$to_id)->decrement('coin',$amount);
-
+                //$res_5 = Merchant::where('id','=',$to_id)->decrement('coin',$amount);
 
                 //6.修改原订单状态
                 $res_6 = DB::table("order_user_merchant_{$ym}")
@@ -150,7 +149,8 @@ class InnerUserPayBack implements Consumer
                     ->where('order_no','=',$_order_no) //???????????????
                     ->update(['payback_res' => 3,'payback_tm' => date('Y-m-d H:i:s',time())]);
 
-                if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
+                //if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
+                if(!$res_1 || !$res_2 || !$res_4 || !$res_6) {
                     DB::rollBack();
                     //Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                     //Redis::expire('pay_back:'.$_order_no,$this->redis_exp_time);//设置过期时间
