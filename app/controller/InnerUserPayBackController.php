@@ -35,16 +35,13 @@ class InnerUserPayBackController
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 
-        if(envs('env','')==='test'){
-            $ym='202402';
-        }
+
 
         $order_info = DB::table("order_user_merchant_{$ym}")
             ->where('type','=',$this->orderType['USER_TO_MERCHANT'])
             ->where('order_no','=',$order_no)
             ->first();
 
-        self::$log->debug("===I'm here====",[]);
 
         if(!$order_info){
             return json(['code' => -1, 'msg' => '订单没有找到']);
@@ -57,6 +54,7 @@ class InnerUserPayBackController
         if($order_info->payback_res == 3){
             return json(['code' => -1, 'msg' => '订单回款已经处理']);
         }
+
 
         DB::beginTransaction();
         try {
@@ -97,7 +95,7 @@ class InnerUserPayBackController
             }
         }catch (\Exception $exception){
             DB::rollBack();
-            var_dump($exception->getMessage());
+
         }
 
     }

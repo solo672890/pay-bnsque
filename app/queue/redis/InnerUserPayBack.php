@@ -50,7 +50,6 @@ class InnerUserPayBack implements Consumer
             DB::beginTransaction();
             try {
                 $order_no = makeOrderNo();
-                self::$log->debug('--I am here--1---',$data);
 
                 //1.写入订单记录
                 /*
@@ -155,7 +154,7 @@ class InnerUserPayBack implements Consumer
                     //Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                     //Redis::expire('pay_back:'.$_order_no,$this->redis_exp_time);//设置过期时间
                     self::$log->error('--I am here 1-----',['msg'=>'回款失败','order_no'=>$order_no]);
-                    var_dump('回款失败-'.$order_no);
+
 
                     //return [-1,'回款失败'];
                 }else{
@@ -164,12 +163,12 @@ class InnerUserPayBack implements Consumer
 
                     //Redis::hSet($this->consume_order,"pay_back:".$_order_no,1);
                     //Redis::expire('pay_back:'.$_order_no,$this->redis_exp_time);//设置过期时间
-                    var_dump('回款成功-'.$order_no);
+
                     self::$log->debug('--I am here 2-----',['msg'=>'回款成功','order_no'=>$order_no]);
                 }
             } catch (\Throwable $e) {
                 DB::rollBack();
-                self::$log->debug('--I am here 3-----',['msg'=>'回款失败','order_no'=>$order_no]);
+                self::$log->debug('--I am here 3-----',['msg'=>'回款失败','order_no'=>$order_no,'error_message'=>$e->getMessage()]);
                 throw new \Exception('回款失败');
                 //Redis::hSet($this->consume_order,"pay_back:".$_order_no,0);
                 //Redis::expire('pay_back:'.$_order_no,$this->redis_exp_time);//设置过期时间
