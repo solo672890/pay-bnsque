@@ -3,7 +3,7 @@
 namespace app\model;
 
 use support\Model;
-use app\Traits\TableTrait;
+use app\traits\TableTrait;
 
 class OrderAdminUser extends Model
 {
