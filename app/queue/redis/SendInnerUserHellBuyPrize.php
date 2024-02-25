@@ -35,7 +35,6 @@ class SendInnerUserHellBuyPrize implements Consumer
     // 消费
     public function consume($data)
     {
-        self::$log->debug('--I am come in-----',$data);
 
         $user_no = $data['user_no'];
         $_order_no = $data['order_no'];
@@ -141,7 +140,9 @@ class SendInnerUserHellBuyPrize implements Consumer
 
                     //Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
                     //Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
-                    self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试','order_no'=>$order_no]);
+                    self::$log->error('--I am here 1-----',['msg'=>'奖励发送失败，请重试',[
+                        'res_1'=>$res_1,'res_2'=>$res_2,'res_3'=>$res_3,'res_4'=>$res_4,'res_5'=>$res_5,'res_6'=>$res_6
+                    ]]);
                     //return [-1,'回款失败'];
                 }else{
                     DB::commit();
@@ -155,7 +156,11 @@ class SendInnerUserHellBuyPrize implements Consumer
 
             } catch (\Throwable $e) {
                 DB::rollBack();
-                self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试','order_no'=>$_order_no]);
+                self::$log->debug('--I am here 3-----',['msg'=>'奖励发送失败，请重试',[
+                    'order_no'=>$order_no,
+                    'error_message'=>$e->getMessage(),
+                    'error_line'=>$e->getLine()
+                ]]);
                 throw new \Exception('奖励发送失败');
 
                 //Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
