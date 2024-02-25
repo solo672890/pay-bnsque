@@ -3,9 +3,12 @@
 namespace app\model;
 
 use support\Model;
+use app\traits\TableTrait;
 
 class CoinLogAdmin extends Model
 {
+    use TableTrait;
+
     /**
      * The table associated with the model.
      *
