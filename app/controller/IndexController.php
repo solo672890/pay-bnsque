@@ -25,4 +25,9 @@ class IndexController
         return json(['code' => 0, 'msg' => 'ok']);
     }
 
+    public function ping()
+    {
+        return 'bns queue ping...';
+    }
+
 }
