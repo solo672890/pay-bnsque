@@ -7,5 +7,13 @@ return [
             // 消费者类目录
             'consumer_dir' => app_path() . '/queue/redis'
         ]
+    ],
+    'geTuiPush'  => [
+        'handler'     => Webman\RedisQueue\Process\Consumer::class,
+        'count'       => 3,
+        'constructor' => [
+            // 消费者类目录
+            'consumer_dir' => app_path() . '/queue/redis'
+        ]
     ]
 ];
