@@ -26,7 +26,6 @@ class GeTuiPushController {
         if ($request->post($this->defintionKey, '') !== $this->defintionVal) {
             return json(['code' => 0, 'msg' => '请求的随机key不对']);
         }
-
         $cidsArr=json_decode($request->post('cids',[]),true);
         if(empty($cidsArr)){
             return false;
@@ -35,6 +34,7 @@ class GeTuiPushController {
             'cids'=>$cidsArr,
             'title'=>$request->post('title'),
             'body'=>$request->post('body'),
+            'devices'=>$request->post('devices')
         ];
 
         Redis::send($this->queue, $data);
@@ -44,6 +44,7 @@ class GeTuiPushController {
 
     //单推
     public function pushCid(Request $request) {
+
         if ($request->post($this->defintionKey, '') !== $this->defintionVal) {
             return json(['code' => 0, 'msg' => '请求的随机key不对']);
         }
@@ -56,6 +57,7 @@ class GeTuiPushController {
             'cids'=>$cid,
             'title'=>$request->post('title'),
             'body'=>$request->post('body'),
+            'devices'=>$request->post('devices')
         ];
 
         Redis::send($this->queue, $data);
