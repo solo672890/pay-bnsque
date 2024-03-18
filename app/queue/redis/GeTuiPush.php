@@ -220,7 +220,7 @@ class GeTuiPush implements Consumer {
                 ],
                 'ios' => [
                     'type' => 'notify',
-                    'payload' => '自定义消息',
+                    'payload' => 'Ipay提醒',
                     'aps' => [
                         'alert' => [
                             "title" => $title,
