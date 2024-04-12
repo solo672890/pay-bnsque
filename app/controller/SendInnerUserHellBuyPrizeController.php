@@ -44,9 +44,9 @@ class SendInnerUserHellBuyPrizeController
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 
-        $order_info = DB::table("order_buy_{$ym}")
+        $order_info = DB::table("order_sale_v2")
             ->where('order_no','=',$order_no)
-            ->first(['user_no','order_no_sale','prize_rate','prize_res']);
+            ->first(['from_id','prize_rate','prize_res','amount','to_id']);
         $return = [1,'投递成功'];
         if(!$order_info)
             return [-1,'订单没有找到'];
@@ -58,24 +58,22 @@ class SendInnerUserHellBuyPrizeController
             return [-1,'订单奖励已发送'];
 
         if($order_info->prize_res == 1 || $order_info->prize_res == 2) {
-            $order_sale = DB::table('order_sale_' . substr($order_info->order_no_sale, 0, 6))
-                ->where('order_no_buy','=',$order_no)
-                ->first(['amount']);
-            $prize_amount = sprintf("%.2f",$order_sale->amount * $order_info->prize_rate);
+
+            $prize_amount = sprintf("%.2f",$order_info->amount * $order_info->prize_rate);
 
             $admin = Admin::where('role_id', '=', 3)->first(['id', 'coin']);
             if ($admin->coin < $prize_amount)
                 return  [-1, '财务余额不够，不能发放奖励'];
 
-            $buyer = User::where('user_no', '=', $order_info->user_no)->first(['untradable', 'tradable']);
+            $buyer = User::where('user_no', '=', $order_info->to_id)->first(['untradable', 'tradable']);
 
             $data = [
                 'prize_amount' => $prize_amount,
                 'admin_id' => $admin->id,
                 'admin_coin' => $admin->coin,
-                'user_no' => $order_info->user_no,
+                'user_no' => $order_info->to_id,
                 'order_no' => $order_no,
-                'amount' => $order_sale->amount,
+                'amount' => $order_info->amount,
                 'untradable' => $buyer->untradable,
                 'tradable' => $buyer->tradable,
             ];
