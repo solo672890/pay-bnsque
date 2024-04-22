@@ -40,7 +40,6 @@ class SendInnerUserHellBuyPrizeController
         if($request->post($this->defintionKey,'') !== $this->defintionVal){
             return json(['code' => 0, 'msg' => '请求的随机key不对']);
         }
-
         $order_no = $request->post('order_no');
         $ym = substr($order_no,0,6);
 
@@ -48,14 +47,17 @@ class SendInnerUserHellBuyPrizeController
             ->where('order_no','=',$order_no)
             ->first(['from_id','prize_rate','prize_res','amount','to_id']);
         $return = [1,'投递成功'];
+
+
         if(!$order_info)
             return [-1,'订单没有找到'];
 
         if(!$order_info->prize_res)
             return [-1,'订单不需要发送奖励'];
 
-        if($order_info->prize_res == 3)
+        if($order_info->prize_res == 3){
             return [-1,'订单奖励已发送'];
+        }
 
         if($order_info->prize_res == 1 || $order_info->prize_res == 2) {
 

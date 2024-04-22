@@ -131,9 +131,9 @@ class SendInnerUserHellBuyPrize implements Consumer
                 $res_5 = User::where('user_no', '=', $user_no)->increment('untradable', $prize_amount);
 
                 //6.修改原来订单的奖励发放状态和时间
-                $res_6 = DB::table('order_buy_' . $ym)//$this->order_no
+                $res_6 = DB::table('order_sale_v2')//$this->order_no
                 ->where('order_no', '=', $_order_no)//$this->order_no
-                ->update(['prize_res' => 3, 'prize_tm' => date('Y-m-d H:i:s')]);
+                ->update(['prize_res' => 3]);
 
                 if(!$res_1 || !$res_2 || !$res_3 || !$res_4 || !$res_5 || !$res_6) {
                     DB::rollBack();
@@ -161,7 +161,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                     'error_message'=>$e->getMessage(),
                     'error_line'=>$e->getLine()
                 ]]);
-                throw new \Exception('奖励发送失败');
+                throw new \Exception('奖励发送失败'.$e->getMessage());
 
                 //Redis::hSet($this->consume_order,"buy_prize:".$_order_no,0);
                 //Redis::expire('buy_prize:'.$_order_no,$this->redis_exp_time);//设置过期时间
