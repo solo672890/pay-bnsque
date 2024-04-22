@@ -108,6 +108,7 @@ class SendInnerUserHellBuyPrize implements Consumer
                 $res_4 = Db::insert($sql4);
                 self::$log->debug('--I am here--4---',[]);
                 */
+
                 $user_log = new CoinLogUser();
                 $user_log->type = $this->orderType['RATE_INNER_USER_PRIZE'];
                 $user_log->order_no = $order_no;
