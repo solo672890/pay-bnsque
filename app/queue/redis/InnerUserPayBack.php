@@ -51,17 +51,7 @@ class InnerUserPayBack implements Consumer
             try {
                 $order_no = makeOrderNo();
 
-                //1.写入订单记录
-                /*
-                $created_at = date("Y-m-d H:i:s");
-                $type = $this->orderType['MERCHANT_TO_USER'];
-                $sql1 = "insert into order_user_merchant_$ym set type=$type,order_no='$order_no',total_amount = $amount,amount = $amount,
-                     rate = 0,fee = 0,bc_account = '00000000000',from_id = $to_id,to_id  = $from_id,notify_res = 0,source_order_no = '$_order_no',
-                     payback_res = 0,created_at='$created_at',updated_at='$created_at'";
-                //$data['sql'] = $sql1;
-                self::$log->debug('--I am here--2---',[]);
-                $res_1 = Db::insert($sql1);
-                */
+
                 $order = new OrderUserMerchant();
                 $order->type = $this->orderType['MERCHANT_TO_USER'];
                 $order->order_no = $order_no;
@@ -78,16 +68,7 @@ class InnerUserPayBack implements Consumer
                 $res_1 = $order->save();
 
 
-                //2.写入玩家流水变化记录
-                /*
-                $after_tradable = $tradable + $amount;
-                $sql2 = "insert into coin_log_user_$ym set type=$type,order_no='$order_no',changer=$user_no,from_id=$to_id,to_id = $from_id,
-                   order_num = $amount,before_untradable = $untradable,before_tradable = $tradable,change_num = $amount,after_untradable = $untradable,
-                   after_tradable=$after_tradable,created_at='$created_at',updated_at='$created_at'";
-                //$data['sql'] = $sql2;
-                $res_2 = Db::insert($sql2);
-                self::$log->debug('--I am here--3---',[]);
-                */
+
                 $user_log = new CoinLogUser();
                 $user_log->type = $this->orderType['MERCHANT_TO_USER'];
                 $user_log->order_no = $order_no;
@@ -103,24 +84,6 @@ class InnerUserPayBack implements Consumer
                 $res_2 = $user_log->save();
 
 
-                //3.修改玩家的币数量 --> 改成在消费者队列中 先加币
-                /*
-                $sql3 = "update user set tradable=tradable+$amount where user_no=$user_no";
-                $data['sql'] = $sql3;
-                $res_3 = Db::update($sql3);
-                */
-                //$res_3 = User::where('user_no','=',$user_no)->increment('tradable',$amount);
-
-
-                //4.写入商户流水变化记录
-                /*
-                $after_change = $coin - $amount;
-                $sql4 = "insert into coin_log_merchant_$ym set type=$type,order_no='$order_no',changer=$to_id,from_id=$to_id,to_id = $from_id,
-                   order_num = $amount,before_change=$coin,change_num=$amount,after_change=$after_change,created_at='$created_at',updated_at='$created_at'";
-                //$data['sql'] = $sql4;
-                $res_4 = Db::insert($sql4);
-                self::$log->debug('--I am here--4---',[]);
-                */
                 $merchant_log = new CoinLogMerchant();
                 $merchant_log->type = $this->orderType['MERCHANT_TO_USER'];
                 $merchant_log->order_no = $order_no;
@@ -134,13 +97,7 @@ class InnerUserPayBack implements Consumer
                 $res_4 = $merchant_log->save();
 
 
-                //5.修改商户的币数量 --> 改成在消费者队列中先扣币
-                /*
-                $sql5 = "update merchant set coin=coin-$amount where id=$to_id";
-                $res_5= Db::update($sql5);
-                self::$log->debug('--I am here--5---',[]);
-                */
-                //$res_5 = Merchant::where('id','=',$to_id)->decrement('coin',$amount);
+
 
                 //6.修改原订单状态
                 $res_6 = DB::table("order_user_merchant_{$ym}")
